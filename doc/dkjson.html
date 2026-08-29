@@ -1,27 +1,226 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<!DOCTYPE html>
 <!-- saved from url=(0041)https://dkolf.de/dkjson-lua/documentation -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-		<title>Documentation - dkjson - JSON Module for Lua</title>
-		<link rel="stylesheet" type="text/css" href="./dkjson_files/style.css">
-		<meta name="description" content="Documentation for dkjson, a free JSON module written in pure Lua.">
-		
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-	</head>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><title>Documentation - dkjson 2.11 - JSON Module for Lua</title>
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://dkolf.de/rss">
+<meta name="description" content="Documentation for dkjson 2.11, a free JSON module written in pure Lua.">
 
-	<body>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<h1>Documentation – dkjson
-<a href="https://dkolf.de/" class="homelink">(dkolf.de)</a></h1>
+<style type="text/css">
+:root {
+	--bg-c: #efe;
+	--text-c: #000;
+	--link-c: #00f;
+	--visit-c: #707;
+	--bar-bg-c: #def;
+	--bar-bo-c: #abc;
+	--main-bg-c: #fff;
+	--h2-c: #448;
+	--h2-bo-c: #005;
+}
 
-<div class="textcolumn">
+html {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	display: flex;
+
+	margin: 0;
+	min-height: 100vh;
+	padding: 0;
+
+	flex-direction: column;
+
+	background-color: var(--bg-c);
+	color: var(--text-c);
+
+	font-size: 100%;
+	font-family: serif;
+	line-height: 1.4;
+}
+
+body > header {
+	clear: left;
+
+	margin: 0;
+	padding: 0.5ex 10pt 0.5ex 10pt;
+
+	border-bottom: solid 2px var(--bar-bo-c);
+
+	background-color: var(--bar-bg-c);
+}
+
+.langselect {
+	margin: 0 auto;
+	max-width: 50rem;
+
+	text-align: right;
+}
+
+main {
+	margin: 0 auto;
+	flex-grow: 1;
+	width: 90%;
+	max-width: 50rem;
+	padding: 0.5rem;
+
+	background-color: var(--main-bg-c);
+}
+
+aside {
+	display: flex;
+
+	margin: 1.5rem;
+	gap: 1.5rem;
+
+	flex-flow: row wrap;
+	justify-content: center;
+}
+
+aside h2 {
+	margin: 0;
+	width: 100%;
+
+	border: 0;
+
+	text-align: center;
+}
+
+aside article {
+	max-width: 25rem;
+	padding: 0.5rem;
+
+	box-shadow: 0 0 0.5ex 0.25ex rgba(0, 0, 0, 0.11);
+	background-color: var(--main-bg-c);
+}
+
+footer {
+	clear: both;
+
+	margin: 0;
+
+	border-top: solid 2px var(--bar-bo-c);
+
+	background-color: var(--bar-bg-c);
+}
+
+footer nav {
+	margin: 0 auto;
+	max-width: 50rem;
+	padding: 0.2rem 0.5rem;
+
+	background-color: var(--bar-bg-c);
+}
+
+footer p {
+	margin: 0;
+
+	text-align: right;
+}
+
+a {
+	background: transparent;
+	color: var(--link-c);
+}
+
+a:visited {
+	color: var(--visit-c);
+}
+
+a.extlink {
+	padding-right: 13px;
+
+	background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALAQAAAACB10qLAAAAAnRSTlMAAQGU/a4AAAAjSURBVHgBY/jHwPD/AMN/Bwa2Awy1DxiqHzCUPWCogyGGBwDkZw3LQT/+xAAAAABJRU5ErkJggg==);
+	background-repeat: no-repeat;
+	background-position: right;
+}
+
+h1 {
+	margin: 0.1ex 0;
+
+	text-align: center;
+
+	font-family: sans-serif;
+	font-size: 200%;
+}
+
+h2 {
+	clear: left;
+
+	margin: 2ex 0 1ex 0;
+
+	border-bottom: solid 1px var(--h2-bo-c);
+
+	color: var(--h2-c);
+
+	font-size: 150%;
+	font-family: sans-serif;
+}
+
+h3 {
+	margin: 2ex 0 0.5ex 0;
+
+	font-size: 120%;
+	font-family: sans-serif;
+}
+
+p {
+	margin: 1ex 0;
+}
+
+dd {
+	margin-bottom: 0.7ex;
+}
+
+.homelink {
+	font-size: 70%;
+}
+
+.ornament {
+	overflow: auto;
+}
+
+pre {
+	overflow-x: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg-c: #122;
+		--text-c: #ccc;
+		--link-c: #89f;
+		--visit-c: #d8d;
+		--bar-bg-c: #234;
+		--bar-bo-c: #112;
+		--main-bg-c: #000;
+		--h2-c: #9bf;
+		--h2-bo-c: #225;
+	}
+
+	a.extlink {
+		background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAAAAACMxyj6AAAAAnRSTlMAAHaTzTgAAAAmSURBVHgBY4CCciAAUnAuggWCEFkQgsggk+UIHeXIQoTYEABiAwDlyBBGdu2+GwAAAABJRU5ErkJggg==);
+	}
+}
+</style>
+
+</head><body>
+
+<header>
+	<h1>Documentation – dkjson 2.11
+	<a href="https://dkolf.de/" class="homelink">(dkolf.de)</a></h1>
+</header>
+
+<main>
 
 <h2>Introduction</h2>
 
-<p>This is the documentation for <a href="https://dkolf.de/dkjson-lua/">dkjson</a>, a JSON module written in Lua (5.1 to 5.4).</p>
+<p>This is the documentation for <a href="https://dkolf.de/dkjson-lua/">dkjson</a>, a JSON module written in Lua (5.1 to 5.5).</p>
 
 <hr>
 
-<p><em>Version 2.8</em></p>
+<p><em>Version 2.11</em></p>
 
 <p>In the default configuration this module writes no global values, not even
 the module table. Import it using</p>
@@ -29,7 +228,7 @@ the module table. Import it using</p>
 <pre><code>json = require ("dkjson")
 </code></pre>
 
-<p>In environments where <code>require</code> or a similiar function are not available
+<p>In environments where <code>require</code> or a similar function are not available
 and you cannot receive the return value of the module, you can set the
 option <code>register_global_module_table</code> to <code>true</code>.  The module table will
 then be saved in the global variable with the name given by the option
@@ -130,7 +329,7 @@ returned.</p>
 <p>You can use this value for setting explicit <code>null</code> values.</p>
 
 <h2><code>json.version</code></h2>
-<p>Set to <code>"dkjson 2.8"</code>.</p>
+<p>Set to <code>"dkjson 2.11"</code>.</p>
 
 <h2><code>json.quotestring (string)</code></h2>
 <p>Quote a UTF-8 string and escape critical characters using JSON
@@ -183,7 +382,7 @@ domain 'dkolf.de'.</p>
 
 <hr>
 
-<p><em>Copyright (C) 2010-2024 David Heiko Kolf</em></p>
+<p><em>Copyright (C) 2010-2026 David Heiko Kolf</em></p>
 
 <p>Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -205,16 +404,16 @@ ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</p>
 
-</div>
+</main>
 
-		<div class="navbottom">
-			<div class="textcolumn" lang="en">
-				<p>
-				<a href="https://dkolf.de/">dkolf.de</a>
-				<a href="https://dkolf.de/contact">contact</a>
-			</p></div>
-		</div>
-
-	
-
+<footer>
+	<nav lang="en">
+		<p>
+		<a href="https://dkolf.de/">dkolf.de</a>
+		·
+		<a href="https://dkolf.de/contact">contact</a>
+		·
+		<a href="https://dkolf.de/rss" type="application/rss+xml">RSS</a>
+	</p></nav>
+</footer>
 </body></html>
