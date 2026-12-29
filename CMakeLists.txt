@@ -16,8 +16,8 @@
 # Available architectures (-A ...) are: Win32, x64, ARM, ARM64
 #
 # Note: As dkjson does not comprise any files to be compiled and linked (just
-# files to be installed properly) the mention of architecture or config is
-# somewhat arbitrary.
+# the documentation to be created and files to be installed properly) the
+# mention of architecture or config is somewhat arbitrary.
 
 # ------------------------------------------------------------------------------
 # General definitions
@@ -57,8 +57,6 @@ project(dkjson C)
 # ------------------------------------------------------------------------------
 # Other settings
 set(CMAKE_VERBOSE_MAKEFILE OFF)
-# dkjson has nothing to build, only some files to install
-set(CMAKE_SKIP_INSTALL_ALL_DEPENDENCY TRUE)
 
 # ------------------------------------------------------------------------------
 # Setup GNU-alike installatin directories
@@ -74,6 +72,47 @@ set(INSTALL_TOP_LDIR
   ${INSTALL_DATAROOTDIR}/lua/${liblua_VERSION_MAJOR}.${liblua_VERSION_MINOR})
 
 # ------------------------------------------------------------------------------
-# Install dkjson files and docs
+# Version in the documentation, taken from the module
+file(STRINGS src/dkjson.lua DKJSON_VERSION REGEX "^local json = { version = ")
+string(REGEX MATCH "[0-9]+(\\.[0-9]+)+" DKJSON_VERSION "${DKJSON_VERSION}")
+if(NOT DKJSON_VERSION)
+  message(FATAL_ERROR "No version number found in src/dkjson.lua.")
+endif()
+message(STATUS "dkjson version        : ${DKJSON_VERSION}")
+
+# ------------------------------------------------------------------------------
+# Install dkjson
 install(FILES src/dkjson.lua DESTINATION ${INSTALL_TOP_LDIR})
-install(DIRECTORY doc/ DESTINATION ${INSTALL_DOCDIR})
+
+# ------------------------------------------------------------------------------
+# Documentation (Pandoc)
+# dkjson.html = doc/dkjson.md.in + sections of doc/readme.md, the documentation
+# of the original. The filter doc/dkjson.lua joins them and compares them with
+# src/dkjson.lua.
+find_program(PANDOC_EXECUTABLE pandoc DOC "Path to pandoc executable")
+if(NOT PANDOC_EXECUTABLE)
+  if(WIN32)
+    message(FATAL_ERROR "Pandoc not found, it is needed to create dkjson.html.")
+  endif()
+  message(STATUS "Pandoc not found, dkjson.html is not created.")
+  return()
+endif()
+set(DOC_SOURCE "${PROJECT_BINARY_DIR}/dkjson.md")
+configure_file(doc/dkjson.md.in "${DOC_SOURCE}" @ONLY)
+set(DOC_HTML "${PROJECT_BINARY_DIR}/dkjson.html")
+add_custom_command(
+  OUTPUT "${DOC_HTML}"
+  COMMAND ${PANDOC_EXECUTABLE} "${DOC_SOURCE}"
+  -f gfm -t html5 -s --metadata title=dkjson --metadata lang=en
+  --metadata readme=doc/readme.md --metadata source=src/dkjson.lua
+  --metadata version=${DKJSON_VERSION}
+  --lua-filter doc/dkjson.lua --toc --toc-depth=2
+  --embed-resources --css doc/dkjson.css -o "${DOC_HTML}"
+  DEPENDS "${DOC_SOURCE}" doc/readme.md src/dkjson.lua
+  doc/dkjson.lua doc/dkjson.css
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  COMMENT "Converting dkjson.md to dkjson.html"
+  VERBATIM
+)
+add_custom_target(dkjson_doc ALL DEPENDS "${DOC_HTML}")
+install(FILES "${DOC_HTML}" DESTINATION ${INSTALL_DOCDIR})

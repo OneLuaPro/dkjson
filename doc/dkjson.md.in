@@ -1,0 +1,93 @@
+<!-- Source of dkjson.html. CMake fills in the version, doc/dkjson.lua adds the
+     functions, values and metatable fields described in doc/readme.md. -->
+
+# dkjson in OneLuaPro
+
+`dkjson` converts Lua values to JSON and back. It is written in pure Lua by David Kolf. OneLuaPro contains version @DKJSON_VERSION@.
+
+```lua
+local json = require "dkjson"
+
+local text = json.encode({ name = "Hamburg", height = 6, tags = { "port", "city" } })
+print(text)          --> {"name":"Hamburg","height":6,"tags":["port","city"]}, in any order
+
+local value, position, message = json.decode('{"name":"Berlin","height":34}')
+if not value then
+   error(message)
+end
+print(value.name)    --> Berlin
+```
+
+`encode` raises an error if a value cannot be converted. `decode` returns `nil`, a position and a message for invalid JSON.
+
+A readable layout with a fixed order of the keys:
+
+```lua
+local json = require "dkjson"
+
+print(json.encode({ port = 80, host = "localhost", paths = {} },
+                  { indent = true, keyorder = { "host", "port" } }))
+--> {
+-->   "host":"localhost",
+-->   "port":80,
+-->   "paths":[]
+--> }
+```
+
+A class that decides itself how it is written:
+
+```lua
+local json = require "dkjson"
+
+local Point = {}
+Point.__index = Point
+Point.__tojson = function (self, state)
+   return json.encode({ self.x, self.y })
+end
+
+local point = setmetatable({ x = 1, y = 2 }, Point)
+print(json.encode({ from = point }))    --> {"from":[1,2]}
+```
+
+## dkjson or lua-cjson
+
+[lua-cjson](../lua-cjson/lua-cjson.html) is written in C. In a test with a text of 1.8 MB it was about ten times as fast. `dkjson` has the option `keyorder`, the metatable fields and the handling of values which cannot be converted. It also marks decoded arrays and objects, so that an empty array stays an array when it is encoded again.
+
+[LPeg](#lpeg-support) makes `decode` about twice as fast, `encode` stays the same. It accepts less nesting, see [Points to note](#points-to-note).
+
+## Points to note
+
+- JSON `null` is decoded as `nil`, so the key is missing in the table. Pass [json.null](#null) as third argument of [decode](#decode) to keep it. It is another value than `cjson.null`.
+- An empty table becomes `[]`. For an empty object set a metatable with [\_\_jsontype](#__jsontype).
+- `decode` stops at the end of the first value and ignores the rest of the text. Compare the returned position with the length if there must not be anything else.
+- A table is an array if all its keys are positive integers. Missing elements become `null`. If the largest index is above 10 and more than half of the elements are missing, the table becomes an object.
+- A field `n` like the one of `table.pack` is taken as the length of an array: `{ n = 3 }` becomes `[null,null,null]`. Decoded objects are marked and stay objects.
+- The keys of a JSON object are always strings. After decoding `{"1":"a"}` the value is in `t["1"]` and not in `t[1]`.
+- Integers which do not fit into 64 bits are decoded as floats. NaN and infinity are encoded as `null`.
+- Strings have to be UTF-8. This is not checked.
+- `decode` is tolerant: it accepts comments, a comma after the last element and, without LPeg, missing commas and unknown escape sequences. It is not suited to check whether a text is valid JSON.
+- Very deep nesting raises a Lua error, also in `decode`. The limit is far above 10000 levels, with LPeg it is a little below 200. Use `pcall` for texts from unknown sources.
+
+## Differences to the original
+
+OneLuaPro corrects some errors of version @DKJSON_VERSION@. Scripts that also run with a module from another source should not rely on this:
+
+- An object whose only field is a number `n` stays an object when it is decoded and encoded again. The original module writes an array or invalid JSON, or fills the memory if the number is very large.
+- `n` is only taken as a length if it is an integer of at least 0.
+- An object whose `__tojson` function failed can be encoded again. The original module reports a reference cycle.
+- The table `state` can be used again after an error of `encode`.
+- `decode` with a position behind the end of the text returns `nil`, a position and a message. The original module raises an error.
+
+# Functions and values
+
+# Metatable fields
+
+# LPeg support
+
+# License
+
+`dkjson` was written by [David Kolf](https://dkolf.de/dkjson-lua/), the chapters from [Functions and values](#functions-and-values) on are his documentation.
+
+Copyright (C) 2010-2026 David Heiko Kolf. The module is covered by the MIT license.
+
+JSON is defined in [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) and at [json.org](https://www.json.org/).

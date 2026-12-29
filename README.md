@@ -20,6 +20,12 @@ lua test/regression.lua
 
 The argument `installed` tests the installed module instead of `src/dkjson.lua`.
 
+## Documentation
+
+CMake creates `dkjson.html` with [pandoc](https://pandoc.org/). `doc/dkjson.md.in` is written for OneLuaPro, `doc/readme.md` is the unmodified documentation from the archive of the original. The filter `doc/dkjson.lua` joins both and stops the build if a function is not documented or a link is dead.
+
+For a new version of the original, replace `src/dkjson.lua` and `doc/readme.md` with the files of the archive, for example from [LuaRocks](https://luarocks.org/modules/dhkolf/dkjson).
+
 ## License
 
 See `https://github.com/OneLuaPro/dkjson/blob/master/LICENSE`.
