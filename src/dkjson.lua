@@ -5,6 +5,8 @@ local global_module_name = 'json'
 
 --[==[
 
+This file has been changed for OneLuaPro, see README.md.
+
 David Kolf's JSON module for Lua 5.1 - 5.5
 
 Version 2.11
@@ -77,10 +79,13 @@ json.null = setmetatable ({}, {
   __tojson = function () return "null" end
 })
 
-local function isarray (tbl)
+local function isarray (tbl, isobject)
   local max, n, arraylen = 0, 0, 0
   for k,v in pairs (tbl) do
-    if k == 'n' and type(v) == 'number' then
+    -- 'n' is only a length if it can be one and if the table is not marked as
+    -- an object, like every object that was decoded.
+    if k == 'n' and type(v) == 'number' and not isobject
+        and v >= 0 and v < huge and floor(v) == v then
       arraylen = v
       if v > max then
         max = v
@@ -272,8 +277,8 @@ encode2 = function (value, indent, level, buffer, buflen, tables, globalorder, s
     tables[value] = true
     state.bufferlen = buflen
     local ret, msg = valtojson (value, state)
-    if not ret then return exception('custom encoder failed', value, state, buffer, buflen, msg) end
     tables[value] = nil
+    if not ret then return exception('custom encoder failed', value, state, buffer, buflen, msg) end
     buflen = appendcustom(ret, buffer, state)
   elseif value == nil then
     buflen = buflen + 1
@@ -300,7 +305,7 @@ encode2 = function (value, indent, level, buffer, buflen, tables, globalorder, s
     end
     tables[value] = true
     level = level + 1
-    local isa, n = isarray (value)
+    local isa, n = isarray (value, valmeta and valmeta.__jsontype == 'object')
     if n == 0 and valmeta and valmeta.__jsontype == 'object' then
       isa = false
     end
@@ -373,6 +378,11 @@ function json.encode (value, state)
   local ret, msg = encode2 (value, state.indent, state.level or 0,
                    buffer, state.bufferlen or 0, state.tables or {}, state.keyorder, state)
   if not ret then
+    if not oldbuffer then
+      -- don't leave the incomplete result for the next call with this state
+      state.bufferlen = nil
+      state.buffer = nil
+    end
     error (msg, 2)
   elseif oldbuffer == buffer then
     state.bufferlen = ret
@@ -406,6 +416,7 @@ end
 local function scanwhite (str, pos)
   while true do
     pos = strmatch (str, "%s*()", pos)
+    if not pos then return nil end -- started behind the end of the string
     local n1, n2, n3 = strbyte (str, pos, pos + 2)
     if n1 == 239 and n2 == 187 and n3 == 191 then
       -- UTF-8 Byte Order Mark
